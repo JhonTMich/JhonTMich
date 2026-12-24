@@ -1,0 +1,43 @@
+name: Actualizar actividad del perfil
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/actividad.yml'
+      - 'scripts/actividad.mjs'
+  schedule:
+    - cron: '17 7 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actividad-del-perfil
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Configurar Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Generar panel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/actividad.mjs
+      - name: Guardar panel
+        run: |
+          git add -- assets/actividad.svg
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit --author='JhonTMich <144567138+JhonTMich@users.noreply.github.com>' -m 'chore: actualiza el panel de actividad'
+          git pull --rebase
+          git push

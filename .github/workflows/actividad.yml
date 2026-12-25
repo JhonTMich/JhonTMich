@@ -7,6 +7,7 @@ on:
     paths:
       - '.github/workflows/actividad.yml'
       - 'scripts/actividad.mjs'
+      - 'scripts/snake.mjs'
   schedule:
     - cron: '17 7 * * 1'
   workflow_dispatch:
@@ -26,17 +27,10 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: '24'
-      - name: Generar panel
+      - name: Generar gráficos
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/actividad.mjs
-      - name: Generar animación de Snake
-        uses: Platane/snk/svg-only@d8f6715049803e982ee5ff501b6b9b7d5deeb09b # v3
-        with:
-          github_user_name: ${{ github.repository_owner }}
-          outputs: |
-            assets/snake-dark.svg?palette=github-dark&color_snake=%23FFDD55&color_dots=%23161B22,%239A7908,%23D0A91B,%23FFD451,%23FFE58A
-            assets/snake-light.svg?palette=github-light&color_snake=%23BD8300&color_dots=%23EBEDF0,%23FFF1AB,%23FFDB70,%23E9AF26,%23B47700
       - name: Guardar gráficos
         run: |
           git add -- assets/actividad.svg assets/snake-dark.svg assets/snake-light.svg

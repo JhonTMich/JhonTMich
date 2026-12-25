@@ -1,4 +1,5 @@
 import { writeFile } from 'node:fs/promises'
+import { renderSnake } from './snake.mjs'
 
 const login = process.env.GITHUB_REPOSITORY_OWNER ?? 'JhonTMich'
 const day = 86_400_000
@@ -263,5 +264,10 @@ for (const hour of [0, 6, 12, 18, 23]) {
 svg.push(text(510, 551, seen.size ? `Hora más activa · ${String(peak).padStart(2, '0')}:00` : 'Sin horario registrado', muted))
 svg.push('</g></svg>', '')
 
-await writeFile(new URL('../assets/actividad.svg', import.meta.url), svg.join('\n'), 'utf8')
+await Promise.all([
+  writeFile(new URL('../assets/actividad.svg', import.meta.url), svg.join('\n'), 'utf8'),
+  ...['dark', 'light'].map(theme => writeFile(
+    new URL(`../assets/snake-${theme}.svg`, import.meta.url), renderSnake(daily, firstWeekday, theme), 'utf8',
+  )),
+])
 console.log(`${login} · ${contributionTotal} contribuciones · ${seen.size} commits · ${pullRequests} PRs`)

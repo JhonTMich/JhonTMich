@@ -44,9 +44,9 @@ async function api(path, params) {
   return (await request(url, headers)).json()
 }
 
-async function calendar(year) {
+async function calendar() {
   const html = await (await request(
-    `https://github.com/users/${encodeURIComponent(login)}/contributions?from=${year}-12-31&to=${year}-12-31`,
+    `https://github.com/users/${encodeURIComponent(login)}/contributions`,
     { 'Accept-Language': 'en-US' },
   )).text()
   const tooltips = new Map()
@@ -58,7 +58,7 @@ async function calendar(year) {
   for (const [tag] of html.matchAll(/<td\b[^>]*\bdata-date="[\d-]+"[^>]*>/g)) {
     const stamp = /data-date="([\d-]+)"/.exec(tag)[1]
     const id = /\bid="([^"]+)"/.exec(tag)?.[1]
-    if (stamp.startsWith(`${year}-`) && tooltips.has(id)) dates.set(stamp, tooltips.get(id))
+    if (tooltips.has(id)) dates.set(stamp, tooltips.get(id))
   }
   return dates
 }
@@ -104,15 +104,13 @@ async function publicLanguages() {
   return [...languages].sort((a, b) => b[1] - a[1])
 }
 
-const years = [...new Set([new Date(start).getUTCFullYear(), new Date(today).getUTCFullYear()])]
-const [calendars, commits, pullRequests, languages] = await Promise.all([
-  Promise.all(years.map(calendar)),
+const [counts, commits, pullRequests, languages] = await Promise.all([
+  calendar(),
   publicCommits(start, today),
   publicPullRequests(start, today),
   publicLanguages(),
 ])
 
-const counts = new Map(calendars.flatMap(entries => [...entries]))
 const days = Array.from({ length: 365 }, (_, index) => start + index * day)
 const daily = days.map(time => {
   const count = counts.get(date(time))

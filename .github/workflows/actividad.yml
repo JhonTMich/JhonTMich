@@ -30,6 +30,7 @@ jobs:
       - name: Generar gráficos
         env:
           GH_TOKEN: ${{ github.token }}
+          PROFILE_LANGUAGES_TOKEN: ${{ secrets.PROFILE_LANGUAGES_TOKEN }}
         run: node scripts/actividad.mjs
       - name: Guardar gráficos
         run: |

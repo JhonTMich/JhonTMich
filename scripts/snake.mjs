@@ -18,45 +18,140 @@ function moves(neighbors, trail, bodyLength) {
   return neighbors[trail[0]].filter(cell => !occupied.includes(cell))
 }
 
-function pathToFood(neighbors, trail, food, bodyLength) {
-  const queue = [{ trail, previous: null }]
+function pathToFood(neighbors, trail, food, bodyLength, random) {
+  const queue = [{ trail, previous: null, distance: 0 }]
   const visited = new Set([trail.join(',')])
+  const candidates = new Map()
+  let nearest = Infinity
 
   for (let cursor = 0; cursor < queue.length; cursor++) {
     const state = queue[cursor]
+    if (state.distance > nearest + 2 || candidates.size === 4) break
     const nextMoves = moves(neighbors, state.trail, bodyLength)
-    if (food.has(state.trail[0]) && (food.size === 1 || nextMoves.length > 0)) {
-      const path = []
-      for (let step = state; step.previous; step = step.previous) path.push(step.trail[0])
-      return path.reverse()
+    const head = state.trail[0]
+    if (food.has(head)) {
+      if (!candidates.has(head) && (food.size === 1 || nextMoves.length > 0)) {
+        nearest = Math.min(nearest, state.distance)
+        candidates.set(head, state)
+      }
+      continue
     }
     for (const cell of nextMoves) {
       const nextTrail = [cell, ...state.trail.slice(0, bodyLength - 1)]
       const key = nextTrail.join(',')
       if (visited.has(key)) continue
       visited.add(key)
-      queue.push({ trail: nextTrail, previous: state })
+      queue.push({ trail: nextTrail, previous: state, distance: state.distance + 1 })
     }
   }
-  throw new Error('Snake no encontró una ruta hacia las contribuciones pendientes.')
+  if (!candidates.size) throw new Error('Snake no encontró una ruta hacia las contribuciones pendientes.')
+  const options = [...candidates.values()]
+  const path = []
+  for (let step = options[Math.floor(random() * options.length)]; step.previous; step = step.previous) {
+    path.push(step.trail[0])
+  }
+  return path.reverse()
 }
 
-export function renderSnake(daily, firstWeekday, theme) {
-  const { empty, levels, body, progress } = themes[theme]
+function snakeRoute(neighbors, targets, start, bodyLength, random) {
+  const food = new Set(targets)
+  const route = [start]
+  food.delete(start)
+  while (food.size > 0) {
+    const trail = route.slice(-bodyLength).reverse()
+    for (const cell of pathToFood(neighbors, trail, food, bodyLength, random)) {
+      route.push(cell)
+      food.delete(cell)
+    }
+  }
+  return route
+}
+
+const step = 0.12
+const lead = 0.5
+const size = 12
+const center = cell => [cell.x + size / 2, cell.y + size / 2]
+const tile = (cell, fill, attrs = '') =>
+  `<rect x="${cell.x}" y="${cell.y}" width="${size}" height="${size}" rx="2" fill="${fill}"${attrs}/>`
+
+function renderRound({ board, route, index, start, end, duration, colors, left, gridWidth, activeDays }) {
+  const { empty, body, progress } = colors
+  const percent = seconds => (seconds / duration * 100).toFixed(4) + '%'
+  const cssTime = duration.toFixed(2) + 's'
+  const travel = []
+  const eaten = []
+  const meter = []
+  const cells = []
+  const visited = new Set()
+
+  for (const [indexInRoute, id] of route.entries()) {
+    const cell = board[id]
+    const at = percent(start + lead + indexInRoute * step)
+    const [x, y] = center(cell)
+    travel.push(`${at}{transform:translate(${x}px,${y}px)}`)
+    if (!cell.count || visited.has(id)) continue
+    visited.add(id)
+    const name = `eat-${index}-${id}`
+    cells.push(tile(cell, cell.fill, ` style="animation:${name} ${cssTime} steps(1,end) infinite"`))
+    eaten.push(`@keyframes ${name}{0%{fill:${cell.fill}}${at},100%{fill:${empty}}}`)
+    meter.push(`${at}{transform:scaleX(${(visited.size / activeDays).toFixed(5)})}`)
+  }
+
+  const [firstX, firstY] = center(board[route[0]])
+  const [lastX, lastY] = center(board[route.at(-1)])
+  const segments = body.map((fill, part) => {
+    const side = size - part
+    const delay = (part * step).toFixed(2)
+    return `<rect x="${-side / 2}" y="${-side / 2}" width="${side}" height="${side}" rx="${side / 2}" fill="${fill}" transform="translate(${firstX} ${firstY})" style="animation-delay:${delay}s"/>`
+  }).reverse()
+  const whenVisible = `${percent(start)}{visibility:visible}${percent(end)}{visibility:hidden}`
+  const styles = [
+    `.round-${index}{animation:round-${index} ${cssTime} steps(1,end) infinite}`,
+    `.round-${index} .snake{animation:fade-${index} ${cssTime} linear infinite}`,
+    `.round-${index} .snake rect{animation:travel-${index} ${cssTime} linear infinite}`,
+    `.round-${index} .progress{animation:progress-${index} ${cssTime} steps(1,end) infinite}`,
+    `@keyframes round-${index}{0%{visibility:hidden}${whenVisible}}`,
+    `@keyframes fade-${index}{0%,${percent(start)}{opacity:0}${percent(start + lead)},${percent(end - 0.75)}{opacity:1}${percent(end)},100%{opacity:0}}`,
+    `@keyframes travel-${index}{0%{transform:translate(${firstX}px,${firstY}px)}${travel.join('')}100%{transform:translate(${lastX}px,${lastY}px)}}`,
+    `@keyframes progress-${index}{0%{transform:scaleX(0)}${meter.join('')}}`,
+    ...eaten,
+  ]
+  const markup = [
+    `<g class="round round-${index}">`,
+    ...cells,
+    '<g class="snake">',
+    ...segments,
+    '</g>',
+    `<g transform="translate(${left} 146)">`,
+    `<rect class="progress" width="${gridWidth}" height="5" rx="2.5" fill="${progress}"/>`,
+    '</g>',
+    '</g>',
+  ]
+  return { styles, markup }
+}
+
+export function renderSnake(daily, firstWeekday, theme, seed = 0) {
+  const colors = themes[theme]
+  const { empty, levels, body } = colors
   const width = 960
   const height = 166
   const rows = 7
   const columns = Math.ceil((daily.length + firstWeekday) / rows)
   const stride = 17
-  const size = 12
   const left = (width - columns * stride + stride - size) / 2
   const top = 20
   const gridWidth = (columns - 1) * stride + size
-  const board = Array.from({ length: columns * rows }, (_, index) => ({
-    x: left + Math.floor(index / rows) * stride,
-    y: top + (index % rows) * stride,
-    count: daily[index - firstWeekday] ?? 0,
-  }))
+  const peak = Math.max(1, ...daily)
+  const board = Array.from({ length: columns * rows }, (_, index) => {
+    const count = daily[index - firstWeekday] ?? 0
+    const level = Math.ceil(Math.log1p(count) / Math.log1p(peak) * levels.length) - 1
+    return {
+      x: left + Math.floor(index / rows) * stride,
+      y: top + (index % rows) * stride,
+      count,
+      fill: count ? levels[level] : empty,
+    }
+  })
   const neighbors = board.map((_, index) => {
     const row = index % rows
     return [
@@ -66,86 +161,39 @@ export function renderSnake(daily, firstWeekday, theme) {
       index >= rows ? index - rows : -1,
     ].filter(cell => cell >= 0)
   })
-  const food = new Set()
-  for (const [cell, { count }] of board.entries()) {
-    if (count > 0) food.add(cell)
+  const targets = board.flatMap(({ count }, index) => count > 0 ? [index] : [])
+  const possibleStarts = [...targets]
+  // La semilla semanal permite que ambos temas reproduzcan la misma combinación de rutas.
+  let state = Math.imul(seed + 1, 0x9e3779b1)
+  const random = () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0
+    return state / 2 ** 32
   }
-  const activeDays = food.size
-  const startCell = food.values().next().value ?? 0
-  const route = [startCell]
-  food.delete(startCell)
-
-  while (food.size > 0) {
-    const trail = route.slice(-body.length).reverse()
-    for (const cell of pathToFood(neighbors, trail, food, body.length)) {
-      route.push(cell)
-      food.delete(cell)
-    }
-  }
-
-  const step = 0.12
-  const start = 0.5
-  const duration = start + route.length * step + body.length * step + 1
-  const percent = seconds => (seconds / duration * 100).toFixed(4) + '%'
-  const center = cell => [cell.x + size / 2, cell.y + size / 2]
-  const peak = Math.max(1, ...daily)
-  const travel = []
-  const eaten = []
-  const meter = []
-  const arrivals = new Map()
-
-  for (const [index, id] of route.entries()) {
-    const cell = board[id]
-    const at = percent(start + index * step)
-    const [x, y] = center(cell)
-    travel.push(`${at}{transform:translate(${x}px,${y}px)}`)
-    if (cell.count && !arrivals.has(id)) {
-      arrivals.set(id, at)
-      meter.push(`${at}{transform:scaleX(${(arrivals.size / activeDays).toFixed(5)})}`)
-    }
-  }
-
-  const cells = board.map((cell, id) => {
-    const level = Math.ceil(Math.log1p(cell.count) / Math.log1p(peak) * levels.length) - 1
-    const fill = cell.count ? levels[level] : empty
-    const at = arrivals.get(id)
-    const attrs = at ? ` style="animation:eat-${id} ${duration}s steps(1,end) infinite"` : ''
-    if (at) {
-      eaten.push(`@keyframes eat-${id}{0%{fill:${fill}}${at},100%{fill:${empty}}}`)
-    }
-    return `<rect x="${cell.x}" y="${cell.y}" width="${size}" height="${size}" rx="2" fill="${fill}"${attrs}/>`
+  const routes = Array.from({ length: Math.min(3, targets.length) }, () => {
+    const [start] = possibleStarts.splice(Math.floor(random() * possibleStarts.length), 1)
+    return snakeRoute(neighbors, targets, start, body.length, random)
   })
-
-  const [firstX, firstY] = center(board[route[0]])
-  const [lastX, lastY] = center(board[route.at(-1)])
-  const segments = (activeDays ? body : []).map((fill, index) => {
-    const side = size - index
-    const delay = (index * step).toFixed(2)
-    return `<rect x="${-side / 2}" y="${-side / 2}" width="${side}" height="${side}" rx="${side / 2}" fill="${fill}" transform="translate(${firstX} ${firstY})" style="animation-delay:${delay}s"/>`
-  }).reverse()
-  const fadeOut = percent(duration - 0.75)
+  let duration = 0
+  const rounds = routes.map(route => {
+    const start = duration
+    duration += lead + (route.length + body.length) * step + 1
+    return { route, start, end: duration }
+  })
+  const animations = rounds.map((round, index) => renderRound({
+    ...round, board, index, duration, colors, left, gridWidth, activeDays: targets.length,
+  }))
 
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="title">`,
     '<title id="title">Snake de contribuciones de GitHub</title>',
     '<style>',
-    `.snake{animation:visibility ${duration}s linear infinite}`,
-    `.snake rect{animation:travel ${duration}s linear infinite}`,
-    `.progress{transform:scaleX(0);animation:progress ${duration}s steps(1,end) infinite}`,
-    `@keyframes visibility{0%,100%{opacity:0}${percent(start)},${fadeOut}{opacity:1}}`,
-    `@keyframes travel{0%{transform:translate(${firstX}px,${firstY}px)}${travel.join('')}100%{transform:translate(${lastX}px,${lastY}px)}}`,
-    `@keyframes progress{0%{transform:scaleX(0)}${meter.join('')}}`,
-    ...eaten,
-    '@media (prefers-reduced-motion:reduce){.snake,.progress{display:none}rect{animation:none!important}}',
+    '.round{visibility:hidden}.round-0{visibility:visible}.progress{transform:scaleX(0)}',
+    ...animations.flatMap(({ styles }) => styles),
+    '@media (prefers-reduced-motion:reduce){.snake,.progress{display:none}.round,rect{animation:none!important}}',
     '</style>',
-    ...cells,
-    '<g class="snake">',
-    ...segments,
-    '</g>',
-    `<g transform="translate(${left} 146)">`,
-    `<rect width="${gridWidth}" height="5" rx="2.5" fill="${empty}"/>`,
-    `<rect class="progress" width="${gridWidth}" height="5" rx="2.5" fill="${progress}"/>`,
-    '</g>',
+    ...board.map(cell => tile(cell, empty)),
+    `<rect x="${left}" y="146" width="${gridWidth}" height="5" rx="2.5" fill="${empty}"/>`,
+    ...animations.flatMap(({ markup }) => markup),
     '</svg>',
     '',
   ].join('\n')

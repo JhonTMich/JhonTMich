@@ -262,10 +262,11 @@ for (const hour of [0, 6, 12, 18, 23]) {
 svg.push(text(510, 551, seen.size ? `Hora más activa · ${String(peak).padStart(2, '0')}:00` : 'Sin horario registrado', muted))
 svg.push('</g></svg>', '')
 
+const weekSeed = Math.floor((today + 3 * day) / (7 * day))
 await Promise.all([
   writeFile(new URL('../assets/actividad.svg', import.meta.url), svg.join('\n'), 'utf8'),
   ...['dark', 'light'].map(theme => writeFile(
-    new URL(`../assets/snake-${theme}.svg`, import.meta.url), renderSnake(daily, firstWeekday, theme), 'utf8',
+    new URL(`../assets/snake-${theme}.svg`, import.meta.url), renderSnake(daily, firstWeekday, theme, weekSeed), 'utf8',
   )),
 ])
 console.log(`${login} · ${contributionTotal} contribuciones · ${seen.size} commits · ${pullRequests} PRs`)

@@ -1,4 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises'
+import { combinedLanguagesMarker, languageFile, renderLanguageCard } from './lenguajes.mjs'
 import { renderSnake } from './snake.mjs'
 
 const login = process.env.GITHUB_REPOSITORY_OWNER ?? 'JhonTMich'
@@ -9,7 +10,6 @@ const date = time => new Date(time).toISOString().slice(0, 10)
 const number = value => new Intl.NumberFormat('es-ES', { useGrouping: 'always' }).format(value)
 const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
 const panelFile = new URL('../assets/actividad.svg', import.meta.url)
-const languageSummaryMarker = '<!-- Porcentajes combinados de lenguajes -->'
 
 async function request(url, headers) {
   for (let attempt = 1; attempt <= 4; attempt++) {
@@ -107,13 +107,13 @@ async function repositoryLanguages(path, filter, isPrivate, token) {
 }
 
 async function profileLanguages() {
-  const previous = await readFile(panelFile, 'utf8').catch(error => {
+  const previous = await readFile(languageFile, 'utf8').catch(error => {
     if (error.code === 'ENOENT') return ''
     throw error
   })
-  const snapshot = previous.split(languageSummaryMarker)[1]?.trim()
+  const hasCombinedCard = previous.includes(combinedLanguagesMarker)
   const token = process.env.PROFILE_LANGUAGES_TOKEN
-  if (!token && snapshot) return { snapshot }
+  if (!token && hasCombinedCard) return null
 
   const languages = await repositoryLanguages(`/users/${encodeURIComponent(login)}/repos`, { type: 'owner' }, false)
   if (token) {
@@ -126,9 +126,9 @@ async function profileLanguages() {
     } catch {
       // Las respuestas de la API privada pueden identificar repositorios.
       const message = 'No se pudieron consultar los lenguajes de los repositorios privados.'
-      if (!snapshot) throw new Error(message)
+      if (!hasCombinedCard) throw new Error(message)
       console.warn(message + ' Se conservan los porcentajes publicados.')
-      return { snapshot }
+      return null
     }
   }
   return { totals: [...languages].sort((a, b) => b[1] - a[1]), includesPrivate: Boolean(token) }
@@ -200,14 +200,12 @@ const track = '#26313d'
 const card = '#111821'
 
 const svg = [
-  '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="549" viewBox="0 0 960 549" role="img" aria-labelledby="title desc">',
+  '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="491" viewBox="0 0 960 491" role="img" aria-labelledby="title desc">',
   '<title id="title">Actividad en GitHub de ' + escape(login) + '</title>',
   '<desc id="desc">' + escape(`${number(contributionTotal)} contribuciones en los últimos 365 días. ${seen.size} commits públicos indexados en la distribución.`) + '</desc>',
-  rect(0, 0, 960, 549, 16, '#0b1017'),
+  rect(0, 0, 960, 491, 16, '#0b1017'),
   '<g transform="translate(0 -37)" font-family="system-ui, Segoe UI, sans-serif" font-size="14" fill="#e6edf3">',
-  rect(14, 51, 932, 262, 13, card, edge),
-  rect(14, 325, 460, 246, 13, card, edge),
-  rect(486, 325, 460, 246, 13, card, edge),
+  rect(14, 51, 932, 204, 13, card, edge),
 ]
 
 const metrics = [
@@ -236,45 +234,9 @@ for (const [index, time] of days.entries()) {
   svg.push(text(Math.round(x), 235, months[stamp.getUTCMonth()], muted))
 }
 
-const languageColors = {
-  Python: '#4e96c7', Kotlin: '#a788f8', TypeScript: '#428ce8', JavaScript: '#e9d450',
-  HTML: '#e4705a', CSS: '#9974c8', Java: '#d68e4a', Dart: '#36b7df', Otros: '#8490a0',
-}
-const palette = ['#39caad', '#f39b73', '#bf8ff0', '#ecaed3']
-
-function renderLanguages({ snapshot, totals, includesPrivate }) {
-  if (snapshot) return [languageSummaryMarker, snapshot, languageSummaryMarker]
-  const totalBytes = totals.reduce((sum, [, bytes]) => sum + bytes, 0)
-  const groups = totals.slice(0, 4)
-  const other = totals.slice(4).reduce((sum, [, bytes]) => sum + bytes, 0)
-  if (other) groups.push(['Otros', other])
-  const segments = groups.map(([name, bytes], index) => ({
-    name, share: bytes / totalBytes * 100, color: languageColors[name] ?? palette[index],
-  }))
-
-  const summary = [
-    text(39, 259, 'Lenguajes en repositorios propios', muted),
-    '<defs><clipPath id="languages"><rect x="40" y="269" width="880" height="8" rx="4"/></clipPath></defs>',
-    '<g clip-path="url(#languages)">',
-    rect(40, 269, 880, 8, 4, track),
-  ]
-  let xBar = 40
-  for (const { share, color } of segments) {
-    const width = share / 100 * 880
-    summary.push(rect(xBar.toFixed(3), 269, width.toFixed(3), 8, 0, color))
-    xBar += width
-  }
-  summary.push('</g>')
-  for (const [index, { name, share, color }] of segments.entries()) {
-    const x = 43 + index * 176
-    summary.push(dot(x, 293, 4, color),
-      text(x + 11, 297, `${name}  ${share < 1 ? '<1' : Math.round(share)} %`, muted))
-  }
-  if (!segments.length) summary.push(text(40, 297, 'Sin lenguajes registrados', muted))
-  return includesPrivate ? [languageSummaryMarker, ...summary, languageSummaryMarker] : summary
-}
-svg.push(...renderLanguages(languages))
-
+svg.push('<g transform="translate(0 -58)">',
+  rect(14, 325, 460, 246, 13, card, edge),
+  rect(486, 325, 460, 246, 13, card, edge))
 svg.push(text(38, 359, 'Dónde hago commits', heading), text(450, 359, 'Repositorios públicos', `${muted} ${end}`))
 for (const [index, [name, count]] of topRepos.entries()) {
   const y = 389 + index * 31
@@ -302,11 +264,13 @@ for (const hour of [0, 6, 12, 18, 23]) {
   svg.push(text(553 + hour * 15.75, 534, String(hour).padStart(2, '0'), `${muted} text-anchor="middle"`))
 }
 svg.push(text(510, 551, seen.size ? `Hora más activa · ${String(peak).padStart(2, '0')}:00` : 'Sin horario registrado', muted))
-svg.push('</g></svg>', '')
+svg.push('</g></g></svg>', '')
 
 const weekSeed = Math.floor((today + 3 * day) / (7 * day))
+const languageCard = languages && await renderLanguageCard(languages.totals, languages.includesPrivate)
 await Promise.all([
   writeFile(panelFile, svg.join('\n'), 'utf8'),
+  ...(languageCard ? [writeFile(languageFile, languageCard, 'utf8')] : []),
   ...['dark', 'light'].map(theme => writeFile(
     new URL(`../assets/snake-${theme}.svg`, import.meta.url), renderSnake(daily, firstWeekday, theme, weekSeed), 'utf8',
   )),

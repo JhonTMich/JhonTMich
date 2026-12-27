@@ -7,7 +7,9 @@ on:
     paths:
       - '.github/workflows/actividad.yml'
       - 'scripts/actividad.mjs'
+      - 'scripts/lenguajes.mjs'
       - 'scripts/snake.mjs'
+      - 'assets/logos/**'
   schedule:
     - cron: '17 7 * * 1'
   workflow_dispatch:
@@ -34,7 +36,7 @@ jobs:
         run: node scripts/actividad.mjs
       - name: Guardar gráficos
         run: |
-          git add -- assets/actividad.svg assets/snake-dark.svg assets/snake-light.svg
+          git add -- assets/actividad.svg assets/lenguajes.svg assets/snake-dark.svg assets/snake-light.svg
           if git diff --cached --quiet; then
             exit 0
           fi

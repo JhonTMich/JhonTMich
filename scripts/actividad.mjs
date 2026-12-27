@@ -65,20 +65,23 @@ async function calendar() {
   return dates
 }
 
-async function publicCommits(from, to) {
-  const q = `author:${login} is:public author-date:${date(from)}..${date(to)}`
-  const first = await api('/search/commits', { q, per_page: 100 })
-  const commits = first.items
+async function searchContributions(path, qualifiers, dateField, from, to, token) {
+  const q = `${qualifiers} ${dateField}:${date(from)}..${date(to)}`
+  const first = await api(path, { q, per_page: 100 }, token)
+  const items = first.items
   let complete = first.total_count <= 1000 && !first.incomplete_results
   for (let page = 2; complete && page <= Math.ceil(first.total_count / 100); page++) {
-    const result = await api('/search/commits', { q, per_page: 100, page })
+    const result = await api(path, { q, per_page: 100, page }, token)
     complete = !result.incomplete_results
-    commits.push(...result.items)
+    items.push(...result.items)
   }
-  if (complete && commits.length === first.total_count) return commits
-  if (from === to) throw new Error(`Búsqueda incompleta de commits para ${date(from)}`)
+  if (complete && items.length === first.total_count) return items
+  if (from === to) throw new Error(`Búsqueda incompleta de contribuciones para ${date(from)}`)
   const middle = from + Math.floor((to - from) / day / 2) * day
-  return [...await publicCommits(from, middle), ...await publicCommits(middle + day, to)]
+  return [
+    ...await searchContributions(path, qualifiers, dateField, from, middle, token),
+    ...await searchContributions(path, qualifiers, dateField, middle + day, to, token),
+  ]
 }
 
 async function publicPullRequests(from, to) {
@@ -90,39 +93,59 @@ async function publicPullRequests(from, to) {
   return await publicPullRequests(from, middle) + await publicPullRequests(middle + day, to)
 }
 
-async function repositoryLanguages(path, filter, isPrivate, token) {
+function repositoriesWithContributions(commits, pullRequests) {
+  const host = 'https://api.github.com/repos/'
+  const names = new Set(commits.map(item => item.repository.full_name.toLowerCase()))
+  for (const item of pullRequests) {
+    if (!item.repository_url.startsWith(host)) throw new Error('URL de repositorio inesperada.')
+    names.add(item.repository_url.slice(host.length).toLowerCase())
+  }
+  return names
+}
+
+async function contributionLanguages(repositories) {
   const languages = new Map()
-  for (let page = 1; ; page++) {
-    const repos = await api(path, { ...filter, per_page: 100, page }, token)
-    for (const repo of repos) {
-      if (repo.fork || repo.private !== isPrivate || repo.owner.login.toLowerCase() !== login.toLowerCase()) continue
-      const repoLanguages = await api(`/repos/${repo.full_name}/languages`, undefined, token)
-      for (const [name, bytes] of Object.entries(repoLanguages)) {
-        languages.set(name, (languages.get(name) ?? 0) + bytes)
-      }
+  for (const [repository, token] of repositories) {
+    const repoLanguages = await api(`/repos/${repository}/languages`, undefined, token)
+    for (const [name, bytes] of Object.entries(repoLanguages)) {
+      languages.set(name, (languages.get(name) ?? 0) + bytes)
     }
-    if (repos.length < 100) break
   }
   return languages
 }
 
-async function profileLanguages() {
+async function privateLanguageTotals(secret) {
+  // Cada token de acceso detallado puede cubrir una organización distinta.
+  const tokens = secret.startsWith('[') ? JSON.parse(secret) : [secret]
+  if (!Array.isArray(tokens) || !tokens.length || tokens.some(token => typeof token !== 'string' || !token.trim())) {
+    throw new Error('Formato de credenciales incorrecto.')
+  }
+  const repositories = new Map()
+  for (const token of new Set(tokens)) {
+    const [commits, pullRequests] = await Promise.all([
+      searchContributions('/search/commits', `author:${login} is:private`, 'author-date', start, today, token),
+      searchContributions('/search/issues', `author:${login} is:private is:pr`, 'created', start, today, token),
+    ])
+    for (const repository of repositoriesWithContributions(commits, pullRequests)) repositories.set(repository, token)
+  }
+  const languages = await contributionLanguages(repositories)
+  if (!languages.size) throw new Error('No hay lenguajes privados accesibles.')
+  return languages
+}
+
+async function profileLanguages(commits) {
   const previous = await readFile(languageFile, 'utf8').catch(error => {
     if (error.code === 'ENOENT') return ''
     throw error
   })
   const hasCombinedCard = previous.includes(combinedLanguagesMarker)
-  const token = process.env.PROFILE_LANGUAGES_TOKEN
-  if (!token && hasCombinedCard) return null
+  const secret = process.env.PROFILE_LANGUAGES_TOKEN?.trim()
+  if (!secret && hasCombinedCard) return null
 
-  const languages = await repositoryLanguages(`/users/${encodeURIComponent(login)}/repos`, { type: 'owner' }, false)
-  if (token) {
+  let privateLanguages
+  if (secret) {
     try {
-      const privateLanguages = await repositoryLanguages('/user/repos', { visibility: 'private', affiliation: 'owner' }, true, token)
-      if (!privateLanguages.size) throw new Error('No hay lenguajes privados accesibles.')
-      for (const [name, bytes] of privateLanguages) {
-        languages.set(name, (languages.get(name) ?? 0) + bytes)
-      }
+      privateLanguages = await privateLanguageTotals(secret)
     } catch {
       // Las respuestas de la API privada pueden identificar repositorios.
       const message = 'No se pudieron consultar los lenguajes de los repositorios privados.'
@@ -131,14 +154,21 @@ async function profileLanguages() {
       return null
     }
   }
-  return { totals: [...languages].sort((a, b) => b[1] - a[1]), includesPrivate: Boolean(token) }
+  const publicPulls = await searchContributions('/search/issues', `author:${login} is:public is:pr`, 'created', start, today)
+  const publicRepos = repositoriesWithContributions(await commits, publicPulls)
+  const languages = await contributionLanguages([...publicRepos].map(repository => [repository, undefined]))
+  for (const [name, bytes] of privateLanguages ?? []) {
+    languages.set(name, (languages.get(name) ?? 0) + bytes)
+  }
+  return { totals: [...languages].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])), includesPrivate: Boolean(secret) }
 }
 
+const commitsRequest = searchContributions('/search/commits', `author:${login} is:public`, 'author-date', start, today)
 const [counts, commits, pullRequests, languages] = await Promise.all([
   calendar(),
-  publicCommits(start, today),
+  commitsRequest,
   publicPullRequests(start, today),
-  profileLanguages(),
+  profileLanguages(commitsRequest),
 ])
 
 const days = Array.from({ length: 365 }, (_, index) => start + index * day)

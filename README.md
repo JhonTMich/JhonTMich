@@ -1,6 +1,6 @@
 ![Panel de actividad de Johan Arriaga con contribuciones semanales, rachas, pull requests y distribución de commits por repositorio, día y hora.](assets/actividad.svg)
 
-![Diez lenguajes más usados en los repositorios donde contribuyó JhonTMich, con sus logotipos y porcentajes.](assets/lenguajes.svg)
+![Cinco lenguajes más usados en los repositorios donde contribuyó JhonTMich, en orden y con sus logotipos.](assets/lenguajes.svg)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/JhonTMich/JhonTMich/main/assets/snake-dark.svg">

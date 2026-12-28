@@ -150,7 +150,7 @@ async function profileLanguages(commits) {
       // Las respuestas de la API privada pueden identificar repositorios.
       const message = 'No se pudieron consultar los lenguajes de los repositorios privados.'
       if (!hasCombinedCard) throw new Error(message)
-      console.warn(message + ' Se conservan los porcentajes publicados.')
+      console.warn(message + ' Se conserva el ranking publicado.')
       return null
     }
   }
@@ -160,7 +160,8 @@ async function profileLanguages(commits) {
   for (const [name, bytes] of privateLanguages ?? []) {
     languages.set(name, (languages.get(name) ?? 0) + bytes)
   }
-  return { totals: [...languages].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])), includesPrivate: Boolean(secret) }
+  const ranking = [...languages].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([name]) => name)
+  return { ranking, includesPrivate: Boolean(secret) }
 }
 
 const commitsRequest = searchContributions('/search/commits', `author:${login} is:public`, 'author-date', start, today)
@@ -297,7 +298,7 @@ svg.push(text(510, 551, seen.size ? `Hora más activa · ${String(peak).padStart
 svg.push('</g></g></svg>', '')
 
 const weekSeed = Math.floor((today + 3 * day) / (7 * day))
-const languageCard = languages && await renderLanguageCard(languages.totals, languages.includesPrivate)
+const languageCard = languages && await renderLanguageCard(languages.ranking, languages.includesPrivate)
 await Promise.all([
   writeFile(panelFile, svg.join('\n'), 'utf8'),
   ...(languageCard ? [writeFile(languageFile, languageCard, 'utf8')] : []),

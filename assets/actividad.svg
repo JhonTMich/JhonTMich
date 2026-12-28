@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="491" viewBox="0 0 960 491" role="img" aria-labelledby="title desc">
 <title id="title">Actividad en GitHub de JhonTMich</title>
-<desc id="desc">2.619 contribuciones en los últimos 365 días. 750 commits públicos indexados en la distribución.</desc>
+<desc id="desc">2.658 contribuciones en los últimos 365 días. 751 commits públicos indexados en la distribución.</desc>
 <rect x="0" y="0" width="960" height="491" rx="16" fill="#0b1017" stroke="none"/>
 <g transform="translate(0 -37)" font-family="system-ui, Segoe UI, sans-serif" font-size="14" fill="#e6edf3">
 <rect x="14" y="51" width="932" height="204" rx="13" fill="#111821" stroke="#303a47"/>
-<text x="39" y="104" font-size="32" font-weight="650">2.619</text>
+<text x="39" y="104" font-size="32" font-weight="650">2.658</text>
 <text x="39" y="125" fill="#a3afbf" font-size="12">Contribuciones</text>
-<text x="220" y="104" font-size="32" font-weight="650">81</text>
+<text x="220" y="104" font-size="32" font-weight="650">82</text>
 <text x="220" y="125" fill="#a3afbf" font-size="12">Días activos</text>
-<text x="401" y="104" font-size="32" font-weight="650">55 d</text>
+<text x="401" y="104" font-size="32" font-weight="650">56 d</text>
 <text x="401" y="125" fill="#a3afbf" font-size="12">Racha actual</text>
-<text x="582" y="104" font-size="32" font-weight="650">55 d</text>
+<text x="582" y="104" font-size="32" font-weight="650">56 d</text>
 <text x="582" y="125" fill="#a3afbf" font-size="12">Mejor racha</text>
 <text x="763" y="104" font-size="32" font-weight="650">213</text>
 <text x="763" y="125" fill="#a3afbf" font-size="12">Pull requests públicos</text>
@@ -28,8 +28,8 @@
 <rect x="223.06" y="213" width="13.64" height="2" rx="2" fill="#26313d" stroke="none"/>
 <rect x="239.70" y="213" width="13.64" height="2" rx="2" fill="#26313d" stroke="none"/>
 <rect x="256.34" y="213" width="13.64" height="2" rx="2" fill="#26313d" stroke="none"/>
-<rect x="272.98" y="213" width="13.64" height="2" rx="2" fill="#26313d" stroke="none"/>
-<rect x="289.62" y="212" width="13.64" height="3" rx="2" fill="#3fb950" stroke="none"/>
+<rect x="272.98" y="212" width="13.64" height="3" rx="2" fill="#3fb950" stroke="none"/>
+<rect x="289.62" y="213" width="13.64" height="2" rx="2" fill="#26313d" stroke="none"/>
 <rect x="306.26" y="213" width="13.64" height="2" rx="2" fill="#26313d" stroke="none"/>
 <rect x="322.91" y="213" width="13.64" height="2" rx="2" fill="#26313d" stroke="none"/>
 <rect x="339.55" y="213" width="13.64" height="2" rx="2" fill="#26313d" stroke="none"/>
@@ -38,12 +38,12 @@
 <rect x="389.47" y="213" width="13.64" height="2" rx="2" fill="#26313d" stroke="none"/>
 <rect x="406.11" y="213" width="13.64" height="2" rx="2" fill="#26313d" stroke="none"/>
 <rect x="422.75" y="213" width="13.64" height="2" rx="2" fill="#26313d" stroke="none"/>
-<rect x="439.40" y="213" width="13.64" height="2" rx="2" fill="#26313d" stroke="none"/>
-<rect x="456.04" y="212" width="13.64" height="3" rx="2" fill="#3fb950" stroke="none"/>
-<rect x="472.68" y="211" width="13.64" height="4" rx="2" fill="#3fb950" stroke="none"/>
-<rect x="489.32" y="212" width="13.64" height="3" rx="2" fill="#3fb950" stroke="none"/>
-<rect x="505.96" y="213" width="13.64" height="2" rx="2" fill="#26313d" stroke="none"/>
-<rect x="522.60" y="212" width="13.64" height="3" rx="2" fill="#3fb950" stroke="none"/>
+<rect x="439.40" y="212" width="13.64" height="3" rx="2" fill="#3fb950" stroke="none"/>
+<rect x="456.04" y="211" width="13.64" height="4" rx="2" fill="#3fb950" stroke="none"/>
+<rect x="472.68" y="212" width="13.64" height="3" rx="2" fill="#3fb950" stroke="none"/>
+<rect x="489.32" y="213" width="13.64" height="2" rx="2" fill="#26313d" stroke="none"/>
+<rect x="505.96" y="212" width="13.64" height="3" rx="2" fill="#3fb950" stroke="none"/>
+<rect x="522.60" y="213" width="13.64" height="2" rx="2" fill="#26313d" stroke="none"/>
 <rect x="539.25" y="213" width="13.64" height="2" rx="2" fill="#26313d" stroke="none"/>
 <rect x="555.89" y="213" width="13.64" height="2" rx="2" fill="#26313d" stroke="none"/>
 <rect x="572.53" y="213" width="13.64" height="2" rx="2" fill="#26313d" stroke="none"/>
@@ -51,34 +51,34 @@
 <rect x="605.81" y="213" width="13.64" height="2" rx="2" fill="#26313d" stroke="none"/>
 <rect x="622.45" y="213" width="13.64" height="2" rx="2" fill="#26313d" stroke="none"/>
 <rect x="639.09" y="213" width="13.64" height="2" rx="2" fill="#26313d" stroke="none"/>
-<rect x="655.74" y="213" width="13.64" height="2" rx="2" fill="#26313d" stroke="none"/>
-<rect x="672.38" y="212" width="13.64" height="3" rx="2" fill="#3fb950" stroke="none"/>
+<rect x="655.74" y="212" width="13.64" height="3" rx="2" fill="#3fb950" stroke="none"/>
+<rect x="672.38" y="213" width="13.64" height="2" rx="2" fill="#26313d" stroke="none"/>
 <rect x="689.02" y="213" width="13.64" height="2" rx="2" fill="#26313d" stroke="none"/>
-<rect x="705.66" y="213" width="13.64" height="2" rx="2" fill="#26313d" stroke="none"/>
+<rect x="705.66" y="212" width="13.64" height="3" rx="2" fill="#3fb950" stroke="none"/>
 <rect x="722.30" y="212" width="13.64" height="3" rx="2" fill="#3fb950" stroke="none"/>
-<rect x="738.94" y="212" width="13.64" height="3" rx="2" fill="#3fb950" stroke="none"/>
-<rect x="755.58" y="211" width="13.64" height="4" rx="2" fill="#3fb950" stroke="none"/>
-<rect x="772.23" y="203" width="13.64" height="12" rx="2" fill="#3fb950" stroke="none"/>
-<rect x="788.87" y="199" width="13.64" height="16" rx="2" fill="#3fb950" stroke="none"/>
-<rect x="805.51" y="188" width="13.64" height="27" rx="2" fill="#3fb950" stroke="none"/>
-<rect x="822.15" y="159" width="13.64" height="56" rx="2" fill="#3fb950" stroke="none"/>
-<rect x="838.79" y="146" width="13.64" height="69" rx="2" fill="#3fb950" stroke="none"/>
-<rect x="855.43" y="172" width="13.64" height="43" rx="2" fill="#3fb950" stroke="none"/>
-<rect x="872.08" y="197" width="13.64" height="18" rx="2" fill="#3fb950" stroke="none"/>
-<rect x="888.72" y="191" width="13.64" height="24" rx="2" fill="#3fb950" stroke="none"/>
-<rect x="905.36" y="149" width="13.64" height="66" rx="2" fill="#3fb950" stroke="none"/>
-<text x="57" y="235" fill="#a3afbf" font-size="12">ene</text>
-<text x="123" y="235" fill="#a3afbf" font-size="12">feb</text>
-<text x="190" y="235" fill="#a3afbf" font-size="12">mar</text>
-<text x="273" y="235" fill="#a3afbf" font-size="12">abr</text>
-<text x="340" y="235" fill="#a3afbf" font-size="12">may</text>
-<text x="423" y="235" fill="#a3afbf" font-size="12">jun</text>
-<text x="489" y="235" fill="#a3afbf" font-size="12">jul</text>
-<text x="556" y="235" fill="#a3afbf" font-size="12">ago</text>
-<text x="639" y="235" fill="#a3afbf" font-size="12">sep</text>
-<text x="706" y="235" fill="#a3afbf" font-size="12">oct</text>
-<text x="772" y="235" fill="#a3afbf" font-size="12">nov</text>
-<text x="855" y="235" fill="#a3afbf" font-size="12">dic</text>
+<rect x="738.94" y="211" width="13.64" height="4" rx="2" fill="#3fb950" stroke="none"/>
+<rect x="755.58" y="203" width="13.64" height="12" rx="2" fill="#3fb950" stroke="none"/>
+<rect x="772.23" y="200" width="13.64" height="15" rx="2" fill="#3fb950" stroke="none"/>
+<rect x="788.87" y="189" width="13.64" height="26" rx="2" fill="#3fb950" stroke="none"/>
+<rect x="805.51" y="161" width="13.64" height="54" rx="2" fill="#3fb950" stroke="none"/>
+<rect x="822.15" y="148" width="13.64" height="67" rx="2" fill="#3fb950" stroke="none"/>
+<rect x="838.79" y="173" width="13.64" height="42" rx="2" fill="#3fb950" stroke="none"/>
+<rect x="855.43" y="197" width="13.64" height="18" rx="2" fill="#3fb950" stroke="none"/>
+<rect x="872.08" y="191" width="13.64" height="24" rx="2" fill="#3fb950" stroke="none"/>
+<rect x="888.72" y="146" width="13.64" height="69" rx="2" fill="#3fb950" stroke="none"/>
+<rect x="905.36" y="212" width="13.64" height="3" rx="2" fill="#3fb950" stroke="none"/>
+<text x="40" y="235" fill="#a3afbf" font-size="12">ene</text>
+<text x="107" y="235" fill="#a3afbf" font-size="12">feb</text>
+<text x="173" y="235" fill="#a3afbf" font-size="12">mar</text>
+<text x="256" y="235" fill="#a3afbf" font-size="12">abr</text>
+<text x="323" y="235" fill="#a3afbf" font-size="12">may</text>
+<text x="406" y="235" fill="#a3afbf" font-size="12">jun</text>
+<text x="473" y="235" fill="#a3afbf" font-size="12">jul</text>
+<text x="539" y="235" fill="#a3afbf" font-size="12">ago</text>
+<text x="622" y="235" fill="#a3afbf" font-size="12">sep</text>
+<text x="689" y="235" fill="#a3afbf" font-size="12">oct</text>
+<text x="756" y="235" fill="#a3afbf" font-size="12">nov</text>
+<text x="839" y="235" fill="#a3afbf" font-size="12">dic</text>
 <g transform="translate(0 -58)">
 <rect x="14" y="325" width="460" height="246" rx="13" fill="#111821" stroke="#303a47"/>
 <rect x="486" y="325" width="460" height="246" rx="13" fill="#111821" stroke="#303a47"/>
@@ -104,7 +104,7 @@
 <text x="450" y="513" fill="#a3afbf" font-size="12" text-anchor="end">26</text>
 <rect x="38" y="519" width="412" height="4" rx="2" fill="#26313d" stroke="none"/>
 <rect x="38" y="519" width="26.580645161290324" height="4" rx="2" fill="#3fb950" stroke="none"/>
-<text x="38" y="551" fill="#a3afbf" font-size="12">750 commits públicos indexados en total</text>
+<text x="38" y="551" fill="#a3afbf" font-size="12">751 commits públicos indexados en total</text>
 <text x="510" y="359" font-size="17" font-weight="650">Cuándo hago commits</text>
 <text x="922" y="359" fill="#a3afbf" font-size="12" text-anchor="end">UTC</text>
 <text x="510" y="389" fill="#a3afbf" font-size="12">lun</text>
@@ -280,7 +280,7 @@
 <circle cx="852.25" cy="511" r="1.35" fill="#26313d"/>
 <circle cx="868.00" cy="511" r="4.05" fill="#3fb950"/>
 <circle cx="883.75" cy="511" r="2.48" fill="#3fb950"/>
-<circle cx="899.50" cy="511" r="2.98" fill="#3fb950"/>
+<circle cx="899.50" cy="511" r="3.16" fill="#3fb950"/>
 <circle cx="915.25" cy="511" r="1.35" fill="#26313d"/>
 <text x="553" y="534" fill="#a3afbf" font-size="12" text-anchor="middle">00</text>
 <text x="647.5" y="534" fill="#a3afbf" font-size="12" text-anchor="middle">06</text>
